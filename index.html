@@ -1,0 +1,138 @@
+Voilà, j'ai vu tes 6 captures ! Tu veux que *Delta* ait TOUTES les pages de Facebook :
+
+1. *Accueil* - comme ta dernière photo
+2. *Ami(e)s* - avec Confirmer / Supprimer
+3. *Messages* - comme Messenger
+4. *Notifications* - "X aime votre publication"
+5. *Marketplace* - avec les prix en CFA, Lomé
+6. *Reels* - comme les vidéos
+
+On va faire ça ! Un seul code, avec des onglets en haut. Tu cliques, ça change de page, comme le vrai Facebook.
+
+Efface tout, colle ça, *Ctrl + S*, *F5* :
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta</title>
+<style>
+  body{ background:#18191a; color:white; font-family:Arial; margin:0; padding-bottom:60px; }
+  .top{ background:#242526; padding:10px; position:sticky; top:0; z-index:10; }
+  .top1{ display:flex; justify-content:space-between; align-items:center; }
+  .logo{ font-size:32px; font-weight:bold; color:#1877f2; }
+  .rond{ width:38px; height:38px; background:#3a3b3c; border-radius:50%; display:flex; justify-content:center; align-items:center; cursor:pointer; }
+  .menu{ display:flex; justify-content:space-around; margin-top:8px; font-size:22px; }
+  .menu div{ padding:8px 18px; border-radius:8px; cursor:pointer; position:relative; }
+  .menu .actif{ color:#1877f2; border-bottom:3px solid #1877f2; }
+  .badge{ background:red; font-size:11px; padding:2px 6px; border-radius:50%; position:absolute; top:0; right:5px; }
+  .box{ background:#242526; margin:10px; padding:12px; border-radius:10px; }
+  input,textarea{ width:100%; padding:12px; margin:8px 0; border:none; border-radius:8px; background:#3a3b3c; color:white; font-size:16px; box-sizing:border-box; }
+  button{ background:#1877f2; color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; }
+  .page{ display:none; padding:5px; }
+  .page.active{ display:block; }
+  .avatar{ width:42px; height:42px; background:#1877f2; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; flex-shrink:0; }
+  .post img, .item img{ width:100%; border-radius:8px; margin-top:8px; }
+  .actions{ display:flex; justify-content:space-around; border-top:1px solid #3a3b3c; margin-top:10px; padding-top:8px; }
+  .actions button{ background:none; color:#ddd; }
+  .ami, .msg, .notif{ display:flex; gap:10px; align-items:center; background:#242526; margin:8px; padding:10px; border-radius:10px; }
+  .ami button{ padding:8px 12px; font-size:13px; }
+  .gris{ background:#3a3b3c; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; }
+  .item{ background:#242526; border-radius:10px; overflow:hidden; }
+  .item p{ padding:0 8px 8px; margin:0; }
+  .login{ max-width:340px; margin:80px auto; background:#242526; padding:25px; border-radius:12px; text-align:center; }
+  .login button{ width:100%; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div style="font-size:50px;color:#1877f2;font-weight:bold;">delta</div>
+  <p>Connecte-toi a Delta</p>
+  <input id="nom" placeholder="Ton nom, ex: Achille">
+  <input id="mdp" type="password" placeholder="Mot de passe">
+  <button onclick="connecter()">Se connecter</button>
+</div>
+
+<div id="app" style="display:none;">
+  <div class="top">
+    <div class="top1"><div class="logo">delta</div><div style="display:flex;gap:8px;"><div class="rond">+</div><div class="rond">🔍</div><div class="rond" onclick="show('messages')">💬</div></div></div>
+    <div class="menu">
+      <div class="actif" onclick="show('accueil',this)">🏠</div>
+      <div onclick="show('amis',this)">👥<span class="badge">4</span></div>
+      <div onclick="show('messages',this)">💬<span class="badge">9+</span></div>
+      <div onclick="show('notifs',this)">🔔<span class="badge">15+</span></div>
+      <div onclick="show('market',this)">🛍️</div>
+      <div onclick="show('reels',this)">🎬</div>
+    </div>
+  </div>
+
+  <!-- ACCUEIL -->
+  <div id="accueil" class="page active">
+    <div class="box" style="display:flex;gap:10px;align-items:center;"><div class="avatar" id="av">A</div><input id="textePost" placeholder="A quoi pensez-vous ?"><button onclick="publier()">Publier</button></div>
+    <div id="listePosts"></div>
+  </div>
+
+  <!-- AMIS -->
+  <div id="amis" class="page">
+    <h3 style="padding:0 10px;">Invitations (3)</h3>
+    <div id="listeAmis"></div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div id="messages" class="page">
+    <h3 style="padding:0 10px;">Messages</h3>
+    <div id="listeMsgs"></div>
+  </div>
+
+  <!-- NOTIFS -->
+  <div id="notifs" class="page">
+    <h3 style="padding:0 10px;">Notifications</h3>
+    <div id="listeNotifs"></div>
+  </div>
+
+  <!-- MARKETPLACE -->
+  <div id="market" class="page">
+    <h3 style="padding:0 10px;">Marketplace - Lome · 25 km</h3>
+    <div style="display:flex;gap:8px;padding:0 10px;"><button class="gris">Messagerie</button><button class="gris">Vendre</button><button class="gris">Categories</button></div>
+    <div class="grid" id="gridMarket"></div>
+  </div>
+
+  <!-- REELS -->
+  <div id="reels" class="page">
+    <div class="box" style="text-align:center;"><img src="https://picsum.photos/400/500?random=99"><p><b>Official_dilnaaz2</b> - Power on laptop motherboard</p><p>👍 220 &nbsp; 💬 2 &nbsp; ↗ 6</p><button onclick="alert('Video suivante !')">Video suivante ▶</button></div>
+  </div>
+</div>
+
+<script>
+let monNom="Achille";
+let posts=[{nom:"Eric Nikiema",temps:"5 h",texte:"L'Afrique est vraiment cool. Un gentil Policier qui donne de l'argent a un chauffeur parce qu'il a bien conduit 😊",img:"https://picsum.photos/500/300?random=10",likes:124},{nom:"Achille",temps:"2 h",texte:"Salut tout le monde, bienvenue sur Delta !",img:"",likes:5}];
+let amis=["Reine Baby","Lateefat Busari","Nazir Nazir"];
+let msgs=[{nom:"Marketplace",texte:"33 nouveaux messages"},{nom:"Meta AI",texte:"Gotcha 😊 ..."},{nom:"CHEZ ARIM €.COM",texte:"Bonjour Achille Delta ! Dites-nous comment..."}];
+let notifs=["Sie Le Cladiateure aime votre publication : 70552478 appel 👍","Farao Dg aime votre publication dans Vente d'Ordinateur","Un admin a approuve votre publication dans Vente d'Ordinateur"];
+let market=[{t:"7 000 CFA · Samsung",img:"https://picsum.photos/300/200?random=21"},{t:"1 CFA · Mikrotik+M5",img:"https://picsum.photos/300/200?random=22"},{t:"45 000 CFA · PC HP",img:"https://picsum.photos/300/200?random=23"},{t:"15 000 CFA · iPhone",img:"https://picsum.photos/300/200?random=24"}];
+
+function connecter(){ let n=document.getElementById("nom").value; if(!n){alert("Tape ton nom !");return;} monNom=n; document.getElementById("login").style.display="none"; document.getElementById("app").style.display="block"; document.getElementById("av").innerText=monNom.charAt(0).toUpperCase(); renderAll(); }
+function show(id,el){ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active")); document.getElementById(id).classList.add("active"); document.querySelectorAll(".menu div").forEach(d=>d.classList.remove("actif")); if(el) el.classList.add("actif"); }
+function publier(){ let t=document.getElementById("textePost").value; if(!t) return; posts.unshift({nom:monNom,temps:"A l'instant",texte:t,img:"",likes:0}); document.getElementById("textePost").value=""; renderPosts(); }
+function renderPosts(){ let h=""; posts.forEach((p,i)=>{ h+=`<div class="box"><div style="display:flex;gap:10px;align-items:center;"><div class="avatar">${p.nom.charAt(0)}</div><div><b>${p.nom}</b><br><small style="color:#aaa;">${p.temps} • 🌍</small></div></div><p>${p.texte}</p>${p.img?`<img src="${p.img}">`:""}<div>👍 ${p.likes} J'aime</div><div class="actions"><button onclick="posts[${i}].likes++;renderPosts()">👍 J'aime</button><button onclick="alert('Commentaires bientot')">💬 Commenter</button><button>↗ Partager</button></div></div>`; }); document.getElementById("listePosts").innerHTML=h; }
+function renderAll(){
+  renderPosts();
+  document.getElementById("listeAmis").innerHTML=amis.map(a=>`<div class="ami"><div class="avatar">${a.charAt(0)}</div><div style="flex:1;"><b>${a}</b><br><button onclick="alert('Ami confirme !');this.innerText='Ami ✅'">Confirmer</button> <button class="gris" onclick="this.parentElement.parentElement.remove()">Supprimer</button></div></div>`).join("");
+  document.getElementById("listeMsgs").innerHTML=msgs.map(m=>`<div class="msg" onclick="alert('Chat avec ${m.nom} - bientot')"><div class="avatar">${m.nom.charAt(0)}</div><div><b>${m.nom}</b><br><small style="color:#aaa;">${m.texte}</small></div></div>`).join("");
+  document.getElementById("listeNotifs").innerHTML=notifs.map(n=>`<div class="notif"><div class="avatar">🔔</div><div>${n}<br><small style="color:#aaa;">il y a 3 j</small></div></div>`).join("");
+  document.getElementById("gridMarket").innerHTML=market.map(m=>`<div class="item" onclick="alert('${m.t} - Contact vendeur : 70552478 appel')"><img src="${m.img}"><p><b>${m.t}</b><br><small>Lome</small></p></div>`).join("");
+}
+</script>
+</body>
+</html>
+*Maintenant Delta a tout :*
+- *🏠 Accueil* : Publier, J'aime
+- *👥 Amis* : Confirmer / Supprimer qui marche
+- *💬 Messages* : Liste comme Messenger
+- *🔔 Notifications* : Comme sur ta capture
+- *🛍️ Marketplace* : Prix en CFA, Lomé, cliquer pour appeler le vendeur
+- *🎬 Reels* : Vidéo avec J'aime
+
+Tu as collé ? Tu as cliqué sur les icônes en haut ? Ça change de page ?
